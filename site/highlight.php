@@ -1,5 +1,5 @@
 <?php
-// Colors for the samples, without a library.
+// Colors for the samples, and bars for the benchmarks, without a library.
 
 function sample(string $name): string
 {
@@ -30,4 +30,14 @@ function show(string $name, string $label = 'Output'): string
     $try = $name === 'server' ? '' : '<button type="button" data-try hidden>Try it</button>'; // a browser can't be a server
     return '<figure><pre tabindex=0><code>' . highlight_jez(sample("$name.jez")) . '</code></pre>'
         . "<figcaption>$label$try</figcaption><pre class=out tabindex=0><samp>" . htmlspecialchars(sample("$name.out")) . '</samp></pre></figure>';
+}
+
+/** One bar for each language. The longest is full. */
+function bars(array $values, callable $shown): string
+{
+    $html = '';
+    foreach ($values as $language => $value) {
+        $html .= '<div class="' . strtolower($language) . "\"><span>$language</span><span><i style=\"width:" . round($value / max($values) * 100, 1) . '%"></i></span><span>' . $shown($value) . '</span></div>';
+    }
+    return $html;
 }

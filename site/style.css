@@ -85,13 +85,14 @@ figcaption { display: flex; justify-content: space-between; }
 [data-try] { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; cursor: pointer; }
 [data-try][hidden] { display: none; }
 
-/* Each pair of bars has its own scale: the slower one is full. */
+/* Each group of bars has its own scale: the longest one is full. */
 .bench dt { font-weight: 400; }
-.bench dd > div { display: grid; grid-template-columns: 5ch minmax(0, 1fr) 6ch; gap: 12px; align-items: center; font-size: 14px; }
+.bench dd > div { display: grid; grid-template-columns: 5ch minmax(0, 1fr) 7ch; gap: 12px; align-items: center; font-size: 14px; }
 .bench dd span:last-child { text-align: right; }
 .bench i { display: block; height: 10px; background: var(--dim); }
 .bench .jez i { background: #e08a3c; }
-.bench .java { color: var(--dim); }
+.bench small { color: var(--dim); }
+.bench .java, .bench .node { color: var(--dim); }
 .bench + p { margin-top: 24px; }
 
 footer { padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
