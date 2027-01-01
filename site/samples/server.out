@@ -1,4 +1,4 @@
-$ curl localhost:8080/teas/mint
-4.5
-$ curl localhost:8080/teas/soup
+$ curl localhost:8080/hedgehogs/Tuptus
+under an oak
+$ curl localhost:8080/hedgehogs/Fox
 {"title":"Not Found","status":404,"detail":"there is nothing at this address"}

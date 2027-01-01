@@ -1,4 +1,4 @@
 import jez.time.*
 import jez.units.*
 
-fn main(): Unit = print(200m + 10s)
+fn main(): Unit = print(800g + 5 months)   // weight and winter sleep

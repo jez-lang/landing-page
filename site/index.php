@@ -49,7 +49,7 @@ $installs = [
 
 $features = [
     ['No data races', 'race', 'Compiler error', 'Two threads can’t change the same data, because such a program doesn’t compile. Share it through <code>Shared</code> or a <code>Channel</code> instead.', 'library/sharing', 'Sharing data'],
-    ['No null, no exceptions', 'errors', 'Output', 'What can fail gives a <code>Result</code>, and what can be missing has a type that says so: <code>User+</code>. <code>?</code> takes the value out or passes the error on.', 'language/errors', 'Errors and missing values'],
+    ['No null, no exceptions', 'errors', 'Output', 'What can fail gives a <code>Result</code>, and what can be missing has a type that says so: <code>Hedgehog+</code>. <code>?</code> takes the value out or passes the error on.', 'language/errors', 'Errors and missing values'],
     ['No garbage collector', 'memory', 'Output', 'Data is freed as soon as nothing uses it, and you write nothing for that. Collections never change, yet they are updated in place when nobody can notice.', 'language/memory', 'Memory'],
     ['Numbers with units', 'units', 'Output', 'Lengths, speeds and times are types. They are checked while compiling and cost nothing in the running program.', 'library/units', 'Units'],
     ['Services included', 'server', 'Output', 'HTTP/2, JSON, OpenAPI, WebSockets and SQL come with the language. <code>inject</code> connects the parts of a program, decided by the compiler.', 'library/http', 'HTTP servers'],
@@ -164,8 +164,8 @@ $packages = [
       <dd><p><a href="<?= "$files/jez-vscode-$version.vsix" ?>">VS Code</a>, <a href="<?= "$files/jez-intellij-$version.zip" ?>">IntelliJ IDEA</a>, <a href="<?= $repo ?>/tree/main/editors/zed">Zed</a>, and others through <code>jez lsp</code>. <a href="<?= $docs ?>/start/editors/">How to set them up</a></p></dd>
     </div>
   </dl>
-  <p>Then save the first program above as <code>tea.jez</code>:</p>
-  <div class="command"><pre tabindex="0"><code>jez run tea.jez</code></pre><button type="button" hidden>Copy</button></div>
+  <p>Then save the first program above as <code>hedgehog.jez</code>:</p>
+  <div class="command"><pre tabindex="0"><code>jez run hedgehog.jez</code></pre><button type="button" hidden>Copy</button></div>
 </section>
 
 <section id="packages">

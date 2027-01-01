@@ -1,7 +1,7 @@
-record Sale(product: String, amount: Int, price: Double)
+record Snack(food: String, count: Int, grams: Double)
 
 fn main(): Unit = {
-  vl sales = Vector(Sale("tea", 3, 4.5), Sale("coffee", 1, 9.0), Sale("tea", 2, 4.5))
-  vl income = sales.filter(_.product == "tea").map(s => s.amount.toDouble * s.price).sum
-  print("Tea brought in $income")
+  vl night = Vector(Snack("beetle", 12, 0.5), Snack("worm", 4, 3.0), Snack("beetle", 9, 0.5))
+  vl beetles = night.filter(_.food == "beetle").map(s => s.count.toDouble * s.grams).sum
+  print("The hedgehog ate $beetles g of beetles")
 }
