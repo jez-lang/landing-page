@@ -1,0 +1,3 @@
+units-error.jez:4:25: '+' needs the same kind of unit on both sides, but has Length and Duration
+fn main(): Unit = print(200m + 10s)
+                        ^

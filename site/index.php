@@ -1,0 +1,209 @@
+<?php
+require __DIR__ . '/highlight.php';
+
+$org = 'https://github.com/jez-lang';
+$repo = "$org/jez";
+$docs = 'https://jez-lang.github.io/jez';
+$api = "$docs/api/jez/";
+
+$version = trim(file_get_contents(__DIR__ . '/version.txt')); // .github/workflows/website.yml changes it
+$files = "$repo/releases/download/v$version";
+$first = "$docs/start/first-program/";
+
+$agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+$system = match (true) {
+    (bool) preg_match('/Android|iPhone|iPad/', $agent) => '',
+    str_contains($agent, 'Windows') => 'windows',
+    str_contains($agent, 'Mac OS X') => 'macos',
+    str_contains($agent, 'Fedora') => 'fedora',
+    str_contains($agent, 'Ubuntu'), str_contains($agent, 'Debian') => 'debian',
+    default => '',
+};
+header('Vary: User-Agent');
+
+$packaged = 'https://jez-lang.github.io/packages';
+$latest = "$repo/releases/latest/download";
+$apt = <<<SH
+sudo curl -fsSL $packaged/jez.asc -o /etc/apt/keyrings/jez.asc
+echo "deb [signed-by=/etc/apt/keyrings/jez.asc] $packaged/deb ./" | sudo tee /etc/apt/sources.list.d/jez.list
+sudo apt update && sudo apt install jez
+SH;
+$dnf = <<<SH
+sudo curl -fsSL $packaged/rpm/jez.repo -o /etc/yum.repos.d/jez.repo
+sudo dnf install jez
+SH;
+
+// id, name, command, note, files with their names
+$installs = [
+    ['macos', 'macOS', 'brew install jez-lang/tap/jez', 'Also needs <code>xcode-select --install</code> for clang.',
+        ["jez-$version-macos-arm64.tar.gz" => 'Apple silicon', "jez-$version-macos-x64.tar.gz" => 'Intel']],
+    ['windows', 'Windows', "scoop install $latest/jez.json", 'Or use the installer. Both have all that jez needs. This is a preview for x86-64, and Windows can warn that the installer isn’t signed.',
+        ["jez-$version-windows-x64-setup.exe" => 'Installer', "jez-$version-windows-x64.zip" => 'Zip']],
+    ['debian', 'Debian, Ubuntu', $apt, 'For Debian 12, Ubuntu 22.04 and newer. Also installs Java and clang, and updates come with those of the system.',
+        ["jez_{$version}_all.deb" => 'Package']],
+    ['fedora', 'Fedora', $dnf, 'Also installs Java and clang, and updates come with those of the system.',
+        ["jez-$version-1.noarch.rpm" => 'Package']],
+    ['script', 'Any macOS or Linux', "curl -fsSL $latest/install.sh | sh", 'Needs no administrator and no Java, only clang 15 or newer. The same line updates jez.',
+        ["jez-$version-linux-x64.tar.gz" => 'Linux x86-64', "jez-$version-linux-arm64.tar.gz" => 'Linux ARM']],
+];
+
+$features = [
+    ['No data races', 'race', 'Compiler error', 'Two threads can’t change the same data, because such a program doesn’t compile. Share it through <code>Shared</code> or a <code>Channel</code> instead.', 'library/sharing', 'Sharing data'],
+    ['No null, no exceptions', 'errors', 'Output', 'What can fail gives a <code>Result</code>, and what can be missing has a type that says so: <code>User+</code>. <code>?</code> takes the value out or passes the error on.', 'language/errors', 'Errors and missing values'],
+    ['No garbage collector', 'memory', 'Output', 'Data is freed as soon as nothing uses it, and you write nothing for that. Collections never change, yet they are updated in place when nobody can notice.', 'language/memory', 'Memory'],
+    ['Numbers with units', 'units', 'Output', 'Lengths, speeds and times are types. They are checked while compiling and cost nothing in the running program.', 'library/units', 'Units'],
+    ['Services included', 'server', 'Output', 'HTTP/2, JSON, OpenAPI, WebSockets and SQL come with the language. <code>inject</code> connects the parts of a program, decided by the compiler.', 'library/http', 'HTTP servers'],
+];
+
+// Milliseconds for a warmed up round, from benchmarks.txt. The two best, the two worst and some between.
+$benchmarks = [
+    ['pipelines', 'Chains of filter and map', 0.54, 6.28],
+    ['sorting', 'Sort numbers and people', 1.31, 10.68],
+    ['graphs', 'Search a graph', 6.13, 17.54],
+    ['planets', 'Move two bodies', 17.82, 27.38],
+    ['shapes', 'Objects behind a trait', 10.67, 13.52],
+    ['trees', 'Many short-lived trees', 5.74, 5.97],
+    ['orderedmaps', 'Maps that keep their order', 2.83, 2.69],
+    ['functions', 'Pass functions to a list', 5.59, 5.17],
+];
+
+$packages = [
+    'Databases' => ['postgres', 'mysql', 'sqlite', 'duckdb', 'redis'],
+    'Messages and calls' => ['kafka', 'pubsub', 'grpc', 'protobuf'],
+    'Files and formats' => ['s3', 'parquet', 'arrow', 'avro', 'compression'],
+];
+?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>jez programming language</title>
+<meta name="description" content="A programming language with syntax close to Scala’s, compiled to native code, without a garbage collector, null or data races.">
+<meta property="og:title" content="jez programming language">
+<meta property="og:description" content="Syntax close to Scala’s, compiled to native code. No garbage collector, no null, no data races.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?<?= filemtime(__DIR__ . '/style.css') ?>">
+</head>
+<body>
+<header>
+  <a class="name" href="./">jez</a>
+  <nav>
+    <a href="#install">Install</a>
+    <a href="<?= $docs ?>/">Docs</a>
+    <a href="<?= $api ?>">API</a>
+    <a href="<?= $repo ?>">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <svg viewBox="1 3.2 14 8.8" role="img" aria-label="The jez hedgehog"><path d="M1.5 12 L2 9 L1 7.5 L3 7 L3 4.8 L5 5.4 L6 3.2 L7.7 4.8 L9.5 3.4 L10.2 5.6 C12.5 6.3 13.6 8.2 15 10.6 C14.6 11.6 13.6 12 12.5 12 Z"/><circle cx="11.6" cy="8.8" r=".8"/></svg>
+  <h1>Reads like Scala, runs as native code</h1>
+  <p>jez is a programming language for object-oriented and functional programs. It has no garbage collector, no null and no data races, and aims for a speed close to C++ and Rust.</p>
+  <p class="links"><a href="#install">Install <?= $version ?></a> <a href="<?= $docs ?>/start/tour/">Tour in ten minutes</a> <a href="<?= $docs ?>/start/from-scala/">Coming from Scala</a></p>
+  <?= show('hero') ?>
+
+  <p class="status">jez is still being built. <a href="<?= $docs ?>/start/status/">What works today</a></p>
+</section>
+
+<?php foreach ($features as [$title, $name, $label, $text, $page, $link]): ?>
+<section class="feature">
+  <div>
+    <h2><?= $title ?></h2>
+    <p><?= $text ?></p>
+    <p><a href="<?= "$docs/$page/" ?>"><?= $link ?></a></p>
+  </div>
+  <div>
+    <?= show($name, $label) ?>
+
+<?php if ($name === 'units'): ?>
+    <?= show('units-error', 'Compiler error') ?>
+
+<?php endif ?>
+  </div>
+</section>
+<?php endforeach ?>
+
+<section id="speed">
+  <h2>Speed next to Java</h2>
+  <p>jez is faster in 28 of 32 programs, and Java in 4. In five of them, the two are within 5% of each other. On average jez is 1.6 times as fast (geometric mean), after Java has warmed up. A jez program needs about 3 ms to start and end, a Java one 25 ms.</p>
+  <p class="status">Milliseconds for one round, less is better. These are the two best results for jez, the two worst, and four between.</p>
+  <dl class="bench">
+<?php foreach ($benchmarks as [$name, $what, $jez, $java]): $most = max($jez, $java) ?>
+    <div>
+      <dt><a href="<?= "$repo/blob/main/benchmarks/$name.jez" ?>"><?= $what ?></a></dt>
+      <dd>
+<?php foreach (['jez' => $jez, 'Java' => $java] as $language => $time): ?>
+        <div class="<?= strtolower($language) ?>"><span><?= $language ?></span><span class="track"><i style="width:<?= round($time / $most * 100, 1) ?>%"></i></span><span><?= number_format($time, 2) ?></span></div>
+<?php endforeach ?>
+      </dd>
+    </div>
+<?php endforeach ?>
+  </dl>
+  <p class="status">Measured on 31 December 2026 on an Apple M4 Pro with Java 25, with jez from commit <a href="<?= $repo ?>/commit/d5d84f4">d5d84f4</a>, which is newer than 0.8.0. <a href="benchmarks.txt">All 32 results</a>, <a href="<?= $repo ?>/tree/main/benchmarks">source and how to run them</a></p>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>The newest release is <a href="<?= "$repo/releases/tag/v$version" ?>"><?= $version ?></a>. See <a href="<?= $repo ?>/blob/main/CHANGELOG.md">what changed</a>, <a href="<?= $repo ?>/releases">all releases</a> and the <a href="<?= $files ?>/SHA256SUMS">checksums</a>. The documentation has <a href="<?= $first ?>">more about installing</a>, also with Docker.</p>
+  <dl class="installs">
+<?php foreach ($installs as [$id, $name, $command, $note, $downloads]): ?>
+    <div<?= $id === $system ? ' class="yours"' : '' ?>>
+      <dt><?= $name ?><?= $id === $system ? ' <small>your system</small>' : '' ?></dt>
+      <dd>
+        <div class="command"><pre tabindex="0"><code><?= htmlspecialchars($command) ?></code></pre><button type="button" hidden>Copy</button></div>
+        <p><?= $note ?></p>
+        <p class="links">Download: <?php foreach ($downloads as $file => $label): ?><a href="<?= "$files/$file" ?>"><?= $label ?></a> <?php endforeach ?></p>
+      </dd>
+    </div>
+<?php endforeach ?>
+    <div>
+      <dt>Editors</dt>
+      <dd><p><a href="<?= "$files/jez-vscode-$version.vsix" ?>">VS Code</a>, <a href="<?= "$files/jez-intellij-$version.zip" ?>">IntelliJ IDEA</a>, <a href="<?= $repo ?>/tree/main/editors/zed">Zed</a>, and others through <code>jez lsp</code>. <a href="<?= $docs ?>/start/editors/">How to set them up</a></p></dd>
+    </div>
+  </dl>
+  <p>Then save the first program above as <code>tea.jez</code>:</p>
+  <div class="command"><pre tabindex="0"><code>jez run tea.jez</code></pre><button type="button" hidden>Copy</button></div>
+</section>
+
+<section id="packages">
+  <h2>Packages</h2>
+  <p>Each one is a repository on GitHub. <code>jez add postgres</code> adds it to a project. <a href="<?= $docs ?>/packages/overview/">Overview</a></p>
+  <dl>
+<?php foreach ($packages as $group => $names): ?>
+    <div><dt><?= $group ?></dt><dd class="links"><?php foreach ($names as $name): ?><a href="<?= "$org/$name" ?>"><?= $name ?></a> <?php endforeach ?></dd></div>
+<?php endforeach ?>
+  </dl>
+</section>
+
+<section id="more">
+  <h2>Documentation and source</h2>
+  <dl>
+    <div><dt><a href="<?= $docs ?>/">Documentation</a></dt><dd>The language and its library, with samples that are tested on every change</dd></div>
+    <div><dt><a href="<?= $api ?>">API</a></dt><dd>Every type and function, made from the source</dd></div>
+    <div><dt><a href="<?= $repo ?>">jez-lang/jez</a></dt><dd>The compiler, the library, the editor extensions and the benchmarks</dd></div>
+    <div><dt><a href="<?= $org ?>/index">jez-lang/index</a></dt><dd>The names of packages. Add yours with a pull request</dd></div>
+    <div><dt><a href="<?= $repo ?>/issues">Issues</a></dt><dd>Report a problem, or read <a href="<?= $repo ?>/blob/main/CONTRIBUTING.md">how to take part</a></dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <p><a href="<?= $repo ?>/blob/main/LICENSE">MPL 2.0</a>. Programs written in jez <a href="<?= $repo ?>/blob/main/RUNTIME-EXCEPTION.md">belong to their authors</a>.</p>
+</footer>
+<script>
+for (const box of document.querySelectorAll('.command')) {
+  const button = box.querySelector('button');
+  if (!navigator.clipboard) break;
+  button.hidden = false;
+  button.onclick = async () => {
+    await navigator.clipboard.writeText(box.querySelector('code').textContent);
+    button.textContent = 'Copied';
+    setTimeout(() => button.textContent = 'Copy', 1500);
+  };
+}
+</script>
+</body>
+</html>

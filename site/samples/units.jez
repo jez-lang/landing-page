@@ -1,0 +1,8 @@
+import jez.time.*
+import jez.units.*
+
+fn main(): Unit = {
+  vl speed = 42.195km / 2.5h
+  print(speed.to(km/h))
+  print(10km / speed < 1h)
+}

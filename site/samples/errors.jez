@@ -1,0 +1,11 @@
+fn port(settings: Map[String, String]): Result[Int, String] = {
+  vl text = settings.get("port").toResult("there is no port")?
+  vl port = text.toInt.toResult("'$text' is no number")?
+  if (port between 1 and 65535) Ok(port) else Err("$port is out of range")
+}
+
+fn main(): Unit = {
+  print(port(Map("port" -> "8080")))
+  print(port(Map("port" -> "http")))
+  print(port(Map()))
+}

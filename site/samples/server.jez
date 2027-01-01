@@ -1,0 +1,14 @@
+import jez.http.*
+
+@service @path("/teas")
+class Teas extends Controller {
+  @get("/{name}")
+  fn price(name: String): Double+ =
+    Map("mint" -> 4.5, "rooibos" -> 5.0).get(name)
+}
+
+fn main(): Result[Unit, Error] = {
+  vl server = Server(port = 8080)
+  server.add(inject[List[Controller]]())
+  server.run()
+}

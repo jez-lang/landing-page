@@ -1,0 +1,3 @@
+race.jez:3:13: a Future can't use 'counts', because the content of MtMap[String, Int] can change
+  vl size = Future { counts.size }
+            ^

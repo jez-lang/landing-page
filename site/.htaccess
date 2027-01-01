@@ -1,0 +1,4 @@
+DirectoryIndex index.php
+Options -Indexes
+AddType text/plain .jez .out
+AddDefaultCharset utf-8

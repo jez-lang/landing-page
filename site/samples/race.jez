@@ -1,0 +1,5 @@
+fn main(): Unit = {
+  vl counts = MtMap("a" -> 1)
+  vl size = Future { counts.size }
+  print(size.await())
+}

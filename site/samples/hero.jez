@@ -1,0 +1,7 @@
+record Sale(product: String, amount: Int, price: Double)
+
+fn main(): Unit = {
+  vl sales = Vector(Sale("tea", 3, 4.5), Sale("coffee", 1, 9.0), Sale("tea", 2, 4.5))
+  vl income = sales.filter(_.product == "tea").map(s => s.amount.toDouble * s.price).sum
+  print("Tea brought in $income")
+}

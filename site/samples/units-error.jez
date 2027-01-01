@@ -1,0 +1,4 @@
+import jez.time.*
+import jez.units.*
+
+fn main(): Unit = print(200m + 10s)

@@ -1,0 +1,61 @@
+name: Website
+
+# Uploads the site after each push, and when jez has a new release.
+# GitHub starts nothing here when another repository has a release, so this looks for one every half hour.
+# A 'repository_dispatch' of the type 'release' looks at once.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17,47 * * * *"
+  repository_dispatch:
+    types: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: write # for the commit with the new version
+
+concurrency: website
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main # the newest one, also if this had to wait
+      - id: version
+        run: |
+          newest=$(gh release view --repo jez-lang/jez --json tagName --jq .tagName)
+          newest=${newest#v}
+          echo "$newest" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' || { echo "::error::'$newest' is no version"; exit 1; }
+          current=$(cat site/version.txt)
+          echo "the site has $current, and the newest release is $newest"
+          echo "$newest" > site/version.txt
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          if [ "$newest" != "$current" ]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # A release without one of the files stops here, and the site keeps the version before.
+      - if: steps.version.outputs.changed || github.event_name != 'schedule'
+        run: ./check.sh
+      - if: steps.version.outputs.changed || github.event_name != 'schedule'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq lftp > /dev/null
+          ./deploy.sh
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASS: ${{ secrets.SFTP_PASS }}
+          SFTP_DIR: ${{ secrets.SFTP_DIR }}
+      # After the upload, so that the next run tries again if that fails. This push starts no other run.
+      - if: steps.version.outputs.changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Show jez $NEWEST" site/version.txt
+          git pull --rebase
+          git push
+        env:
+          NEWEST: ${{ steps.version.outputs.newest }}
