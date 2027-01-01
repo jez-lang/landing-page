@@ -56,27 +56,65 @@ $features = [
     ['Services included', 'server', 'Output', 'HTTP/2, JSON, OpenAPI, WebSockets and SQL come with the language. <code>inject</code> connects the parts of a program, decided by the compiler.', 'library/http', 'HTTP servers'],
 ];
 
-// Milliseconds for a warmed up round, from benchmarks.txt. The two best, the two worst and some between.
+// From benchmarks/README.md and benchmarks/web/README.md in jez-lang/jez, at this commit.
+$measured = '8b9b3f2';
+
+// Milliseconds for a round in jez, Rust, Go and Java
 $benchmarks = [
-    ['pipelines', 'Chains of filter and map', 0.57, 6.62],
-    ['sorting', 'Sort numbers and people', 1.34, 10.88],
-    ['graphs', 'Search a graph', 6.25, 19.80],
-    ['planets', 'Move two bodies', 18.88, 28.90],
-    ['shapes', 'Objects behind a trait', 11.38, 13.58],
-    ['trees', 'Many short-lived trees', 5.92, 6.13],
-    ['deques', 'Queues with two ends', 3.07, 2.97],
-    ['functions', 'Pass functions to a list', 5.66, 5.37],
+    'trees' => [5.82, 17.82, 9.58, 5.92],
+    'chain' => [10.42, 41.01, 20.23, 11.62],
+    'pipelines' => [0.56, 0.51, 0.86, 6.44],
+    'balanced' => [8.21, 33.88, 17.69, 8.92],
+    'planets' => [20.07, 20.89, 44.51, 28.10],
+    'steps' => [8.47, 8.42, 12.09, 13.15],
+    'shapes' => [11.33, 7.03, 6.48, 13.45],
+    'functions' => [5.60, 15.71, 10.20, 5.22],
+    'sieve' => [12.80, 11.93, 11.91, 13.19],
+    'matrix' => [2.08, 2.09, 4.86, 4.40],
+    'words' => [0.50, 0.54, 0.52, 0.65],
+    'numbers' => [0.75, 1.31, 1.97, 4.03],
+    'tables' => [5.92, 6.81, 7.64, 6.76],
+    'sorting' => [1.32, 2.91, 10.57, 10.69],
+    'queues' => [5.40, 5.45, 25.19, 19.16],
+    'results' => [1.31, 1.32, 1.37, 1.39],
+    'datasets' => [4.38, 9.29, 31.82, 14.31],
+    'sorted' => [10.75, 11.98, 17.18, 22.50],
+    'counters' => [2.96, 5.91, 5.16, 7.58],
+    'multimaps' => [3.00, 2.72, 5.88, 3.11],
+    'bimaps' => [3.66, 3.98, 5.90, 3.52],
+    'deques' => [3.02, 1.69, 3.34, 2.91],
+    'orderedmaps' => [2.85, 2.58, 4.23, 2.72],
+    'keyedqueues' => [2.38, 1.79, 4.87, 3.85],
+    'lrucaches' => [3.14, 5.18, 7.09, 3.03],
+    'disjointsets' => [3.24, 4.54, 6.53, 2.87],
+    'rangesets' => [11.85, 14.71, 17.11, 27.56],
+    'rangemaps' => [21.11, 25.78, 29.68, 46.74],
+    'intervals' => [6.21, 6.43, 6.66, 8.45],
+    'bitsets' => [1.53, 1.48, 2.30, 1.61],
+    'prefixes' => [8.91, 7.27, 9.47, 10.49],
+    'graphs' => [6.18, 6.98, 12.65, 18.47],
 ];
 
-// From benchmarks/web/README.md in jez-lang/jez: the mix of requests, with 64 connections where they matter.
-// What is measured, a note, the unit, jez, Java, Node
+// Those with bars: the two best for jez next to the fastest other one, the two worst, and some between.
+$chosen = [
+    'sorting' => ['Sort numbers and people', ''],
+    'datasets' => ['Filter, group and join a table', 'jez uses all cores here, the others one'],
+    'graphs' => ['Search a graph', ''],
+    'trees' => ['Many short-lived trees', ''],
+    'pipelines' => ['Chains of filter and map', ''],
+    'prefixes' => ['Complete words', ''],
+    'shapes' => ['Objects behind a trait', ''],
+    'deques' => ['Queues with two ends', ''],
+];
+
+// The mix of requests, with 64 connections where they matter: what is measured, a note, the unit, and jez, Rust, Go, Java and Node
 $web = [
-    ['Requests per second', 'more is better', 'k', 185, 165, 142],
-    ['Slowest 1% of answers', 'take at least', ' µs', 620, 588, 862],
-    ['Processor time', 'for each request', ' µs', 10.0, 40.1, 7.0],
-    ['Most memory', 'with 512 connections', ' MB', 17, 564, 146],
-    ['Start', 'until the first answer', ' ms', 11, 90, 88],
-    ['Size to ship', 'with the runtime', ' MB', 0.6, 47, 115],
+    ['Requests per second', 'more is better', 'k', [166, 175, 155, 167, 133]],
+    ['Slowest 1% of answers', 'take at least', ' µs', [443, 454, 1348, 707, 903]],
+    ['Processor time', 'for each request', ' µs', [24, 25, 46, 37, 7]],
+    ['Most memory', 'under load', ' MB', [16, 17, 42, 534, 143]],
+    ['Start', 'until the first answer', ' ms', [5, 5, 7, 73, 50]],
+    ['Size to ship', 'with the runtime', ' MB', [0.6, 1.9, 9.3, 47, 114]],
 ];
 
 $packages = [
@@ -154,33 +192,48 @@ $packages = [
 <?php endforeach ?>
 
 <section id="speed">
-  <h2>Speed next to Java and C</h2>
-  <p>jez is faster in 28 of 32 programs, and Java in 4. In six of them, the two are within 5% of each other. On average jez is 1.7 times as fast (geometric mean), after Java has warmed up. A jez program needs about 3 ms to start and end, a Java one 29 ms.</p>
-  <p>A chain such as <code>xs.map(f).filter(g).map(h).sum</code> becomes one loop. Over a million numbers it takes 0.11 ms, as long as <a href="<?= $repo ?>/blob/main/benchmarks/steps.c">the same loop written in C</a>.</p>
-  <p class="status">Milliseconds for one round, less is better. These are the two best results for jez, the two worst, and four between.</p>
+  <h2>Speed next to Rust, Go and Java</h2>
+  <p>jez is the fastest in 18 of 32 programs, Rust in 8, Java in 4 and Go in 2. Differences of a few percent mean little.</p>
+  <p>A chain such as <code>xs.map(f).filter(g).map(h).sum</code> becomes one loop. Over a million numbers it takes <a href="benchmarks.txt">0.11 ms</a>, as long as <a href="<?= $repo ?>/blob/main/benchmarks/steps.c">the same loop written in C</a>.</p>
+  <p class="status">Milliseconds for one round, less is better. Below the mean are the two best results for jez, the two worst, and four between.</p>
   <dl class="bench">
-<?php foreach ($benchmarks as [$name, $what, $jez, $java]): ?>
     <div>
-      <dt><a href="<?= "$repo/blob/main/benchmarks/$name.jez" ?>"><?= $what ?></a></dt>
-      <dd><?= bars(['jez' => $jez, 'Java' => $java], fn($time) => number_format($time, 2)) ?></dd>
+      <dt>All 32 programs <small>mean time, jez = 1</small></dt>
+      <dd><?= bars(['jez' => 1.00, 'Rust' => 1.27, 'Go' => 1.76, 'Java' => 1.66], fn($time) => number_format($time, 2)) ?></dd>
+    </div>
+<?php foreach ($chosen as $name => [$what, $note]): ?>
+    <div>
+      <dt><a href="<?= "$repo/blob/$measured/benchmarks/$name.jez" ?>"><?= $what ?></a><?php if ($note): ?> <small><?= $note ?></small><?php endif ?></dt>
+      <dd><?= bars(array_combine(['jez', 'Rust', 'Go', 'Java'], $benchmarks[$name]), fn($time) => number_format($time, 2)) ?></dd>
     </div>
 <?php endforeach ?>
   </dl>
-  <p class="status">Measured on 1 January 2027 on an Apple M4 Pro with Java 25, with jez from commit <a href="<?= $repo ?>/commit/29c4b7e">29c4b7e</a>, which is newer than 0.9.0. <a href="benchmarks.txt">All results</a>, <a href="<?= $repo ?>/tree/main/benchmarks">source and how to run them</a></p>
+  <details>
+    <summary>All 32 programs</summary>
+    <table>
+      <thead><tr><th scope="col">ms</th><th scope="col">jez</th><th scope="col">Rust</th><th scope="col">Go</th><th scope="col">Java</th></tr></thead>
+      <tbody>
+<?php foreach ($benchmarks as $name => $times): ?>
+        <tr><th scope="row"><?= $name ?></th><?php foreach ($times as $time): ?><td><?= $time === min($times) ? '<b>' . number_format($time, 2) . '</b>' : number_format($time, 2) ?></td><?php endforeach ?></tr>
+<?php endforeach ?>
+      </tbody>
+    </table>
+  </details>
+  <p class="status">The mean is geometric. Measured on 1 January 2027 on an Apple M4 Pro with Rust 1.101, Go 1.27 and Java 25, after Java has warmed up, with jez from commit <a href="<?= "$repo/commit/$measured" ?>"><?= $measured ?></a>, which is newer than 0.9.0. The programs use the standard libraries. Rust’s mean suffers from the memory allocator of macOS in programs with many small objects, and another one would change it. <a href="<?= "$repo/blob/$measured/benchmarks/README.md" ?>">How they were measured, and what to keep in mind</a></p>
 </section>
 
 <section id="web">
-  <h2>A web API next to Java and Node</h2>
-  <p>The same small API with JSON, each with what comes with the language: <code>jez.http</code>, the server of the JDK and <code>http</code> of Node. jez needs far less memory and starts much sooner. It answers the most requests here, and Node needs the least processor time for each.</p>
+  <h2>A web API next to Rust, Go, Java and Node</h2>
+  <p>The same small API with JSON: <code>jez.http</code>, axum for Rust, and what comes with Go, Java and Node. jez and Rust are close to each other in nearly everything, and need the least memory. Node needs the least processor time for each request.</p>
   <dl class="bench">
-<?php foreach ($web as [$what, $note, $unit, $jez, $java, $node]): ?>
+<?php foreach ($web as [$what, $note, $unit, $values]): ?>
     <div>
       <dt><?= $what ?> <small><?= $note ?></small></dt>
-      <dd><?= bars(['jez' => $jez, 'Java' => $java, 'Node' => $node], fn($value) => $value . $unit) ?></dd>
+      <dd><?= bars(array_combine(['jez', 'Rust', 'Go', 'Java', 'Node'], $values), fn($value) => $value . $unit) ?></dd>
     </div>
 <?php endforeach ?>
   </dl>
-  <p class="status">With 64 connections, unless it says something else. Node ran as one process, so it used one core, and jez and Java could use all 14. Java’s memory is mostly room that its garbage collector may take: limited to 64 MB of heap, it used 170 MB. The requests came from the same computer, an Apple M4 Pro with Java 25 and Node 26. Read small differences with care. <a href="<?= $repo ?>/tree/main/benchmarks/web">All results, how they were measured, and what they don’t say</a></p>
+  <p class="status">A mix of requests over 64 connections. The requests per second say little, because the network code of the system and the program that sends the requests, on the same computer, take most of the time. Node ran as one process, so it used one core, and the others could use all 14. Java’s memory is mostly room that its garbage collector may take: limited to 64 MB of heap, it used 170 MB. <a href="<?= "$repo/blob/$measured/benchmarks/web/README.md" ?>">All results, how they were measured, and what they don’t say</a></p>
 </section>
 
 <section id="install">

@@ -4,7 +4,7 @@ One page in PHP, without a build step or libraries, for the [jez](https://github
 
 - `site` is what the server gets. `index.php` has the texts and links, and `samples` the programs with their output.
 - `site/version.txt` has the version of jez that the downloads use.
-- `site/benchmarks.txt` is the output of `benchmarks/run.py`, without options and with `--kernels`, in `jez-lang/jez`. The chosen numbers are in `$benchmarks` in `index.php`. Those in `$web` are from `benchmarks/web/README.md` there.
+- The benchmarks in `index.php` are from `benchmarks/README.md` and `benchmarks/web/README.md` in `jez-lang/jez`, at the commit in `$measured`. `site/benchmarks.txt` is the output of `benchmarks/run.py --kernels` there, for the comparison with C.
 
 - `site/playground` has the compiler of jez as JavaScript, made from `web` in `jez-lang/jez`. Nobody should change it by hand. `site/start.js` loads it once somebody uses it.
 
