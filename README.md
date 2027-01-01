@@ -26,7 +26,7 @@ php -S localhost:8000 -t site
 
 ## Publish it
 
-[The workflow](.github/workflows/website.yml) uploads the site after each push to `main`. Every half hour it also looks for a new release of jez. It then changes `site/version.txt`, builds the playground of that version, checks the downloads, uploads the site and commits all that. If only the playground fails, the site keeps the one before. If a download is missing, the run fails and the site stays as it is.
+[The workflow](.github/workflows/website.yml) uploads the site after each push to `main`. It also looks for a new release of jez then, and every half hour. The release workflow of jez starts it with an empty commit, once its store `website` is [set up](https://github.com/jez-lang/jez/blob/main/tools/RELEASE.md). For a new release, it changes `site/version.txt`, builds the playground of that version, checks the downloads, uploads the site and commits all that. If only the playground fails, the site keeps the one before. If a download is missing, the run fails and the site stays as it is.
 
 It needs the secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASS` and `SFTP_DIR`, the folder that `www` is in. With the same names in a file `.env`, `./deploy.sh` uploads from your own computer. `known_hosts` has the key of the server, under the name `website`.
 

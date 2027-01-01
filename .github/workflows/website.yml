@@ -1,7 +1,8 @@
 name: Website
 
 # Uploads the site after each push, and when jez has a new release.
-# GitHub starts nothing here when another repository has a release, so this looks for one every half hour.
+# The release workflow of jez pushes an empty commit here, once its store 'website' is set up (tools/RELEASE.md there).
+# In case that fails, this also looks for a release every half hour.
 # A 'repository_dispatch' of the type 'release' looks at once.
 on:
   push:
