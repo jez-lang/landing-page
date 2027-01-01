@@ -34,8 +34,39 @@ jobs:
           echo "$newest" > site/version.txt
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
           if [ "$newest" != "$current" ]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+          # Starting this by hand also tries a playground again that has failed before.
+          if [ "$newest" != "$current" ] || { [ "$GITHUB_EVENT_NAME" != schedule ] && [ "$GITHUB_EVENT_NAME" != push ] && [ "$newest" != "$(cat site/playground/version.txt)" ]; }; then echo "playground=yes" >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@v6
+        if: steps.version.outputs.changed || github.event_name != 'schedule'
+        with:
+          node-version: 22
+      # The playground has the compiler of the same release. If this fails, the site keeps the one before,
+      # because the downloads are more important.
+      - uses: actions/checkout@v6
+        if: steps.version.outputs.playground
+        with:
+          repository: jez-lang/jez
+          ref: v${{ steps.version.outputs.newest }}
+          path: jez
+      - uses: actions/setup-java@v5
+        if: steps.version.outputs.playground
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: sbt/setup-sbt@v1
+        if: steps.version.outputs.playground
+      - if: steps.version.outputs.playground
+        id: playground
+        continue-on-error: true
+        run: |
+          command -v wasm-ld || ls /usr/bin/wasm-ld-* || (sudo apt-get update && sudo apt-get install -y clang lld)
+          ./playground.sh jez "$NEWEST"
+        env:
+          NEWEST: ${{ steps.version.outputs.newest }}
+      - if: steps.playground.outcome == 'failure'
+        run: echo "::warning::the playground of this release couldn't be built, so the site keeps the one before"
       # A release without one of the files stops here, and the site keeps the version before.
       - if: steps.version.outputs.changed || github.event_name != 'schedule'
         run: ./check.sh
@@ -50,11 +81,13 @@ jobs:
           SFTP_PASS: ${{ secrets.SFTP_PASS }}
           SFTP_DIR: ${{ secrets.SFTP_DIR }}
       # After the upload, so that the next run tries again if that fails. This push starts no other run.
-      - if: steps.version.outputs.changed
+      - if: steps.version.outputs.changed || steps.version.outputs.playground
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Show jez $NEWEST" site/version.txt
+          git add site/version.txt site/playground
+          git diff --cached --quiet && exit 0
+          git commit -m "Show jez $NEWEST"
           git pull --rebase
           git push
         env:

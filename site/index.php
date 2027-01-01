@@ -8,6 +8,7 @@ $api = "$docs/api/jez/";
 
 $version = trim(file_get_contents(__DIR__ . '/version.txt')); // .github/workflows/website.yml changes it
 $files = "$repo/releases/download/v$version";
+$playground = trim(file_get_contents(__DIR__ . '/playground/version.txt')); // a version, or a commit that is newer than the release
 $first = "$docs/start/first-program/";
 
 $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
@@ -84,12 +85,14 @@ $packages = [
 <meta property="og:description" content="Syntax close to Scala’s, compiled to native code. No garbage collector, no null, no data races.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="playground/playground.css">
 <link rel="stylesheet" href="style.css?<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
 <body>
 <header>
   <a class="name" href="./">jez</a>
   <nav>
+    <a href="#playground">Playground</a>
     <a href="#install">Install</a>
     <a href="<?= $docs ?>/">Docs</a>
     <a href="<?= $api ?>">API</a>
@@ -103,8 +106,21 @@ $packages = [
   <h1>Reads like Scala, runs as native code</h1>
   <p>jez is a programming language for object-oriented and functional programs. It has no garbage collector, no null and no data races, and aims for a speed close to C++ and Rust.</p>
   <p class="links"><a href="#install">Install <?= $version ?></a> <a href="<?= $docs ?>/start/tour/">Tour in ten minutes</a> <a href="<?= $docs ?>/start/from-scala/">Coming from Scala</a></p>
-  <?= show('hero') ?>
-
+  <div id="playground">
+    <div class="jez-bar">
+      <button type="button" class="jez-main" data-jez="run">Run</button>
+      <button type="button" data-jez="copy">Copy link</button>
+      <select data-jez="examples" aria-label="Examples" disabled><option value="">Examples …</option></select>
+      <span data-jez="notice" role="status"></span>
+    </div>
+    <div class="jez-editor">
+      <pre data-jez="colors" aria-hidden="true"><?= highlight_jez(sample('hero.jez')) ?></pre>
+      <textarea data-jez="editor" aria-label="Program" aria-describedby="playground-help" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" readonly><?= htmlspecialchars(sample('hero.jez')) ?></textarea>
+    </div>
+    <div data-jez="session" class="jez-session"><p class="jez-status">Output</p><pre class="jez-output"><?= htmlspecialchars(sample('hero.out')) ?></pre></div>
+    <noscript><p>The playground needs JavaScript.</p></noscript>
+    <p class="status" id="playground-help">Change it and press Run, or Ctrl+Enter. Programs run in your browser and nothing is sent anywhere, so there are no files, network or databases, and they are slower than real builds. Escape, then Tab leaves the editor. This is jez <?php if (preg_match('/^\d+\./', $playground)): ?><?= $playground ?><?php else: ?>from commit <a href="<?= "$repo/commit/$playground" ?>"><?= $playground ?></a>, newer than the release<?php endif ?>.</p>
+  </div>
   <p class="status">jez is still being built. <a href="<?= $docs ?>/start/status/">What works today</a></p>
 </section>
 
@@ -164,7 +180,7 @@ $packages = [
       <dd><p><a href="<?= "$files/jez-vscode-$version.vsix" ?>">VS Code</a>, <a href="<?= "$files/jez-intellij-$version.zip" ?>">IntelliJ IDEA</a>, <a href="<?= $repo ?>/tree/main/editors/zed">Zed</a>, and others through <code>jez lsp</code>. <a href="<?= $docs ?>/start/editors/">How to set them up</a></p></dd>
     </div>
   </dl>
-  <p>Then save the first program above as <code>hedgehog.jez</code>:</p>
+  <p>Then save the program at the top as <code>hedgehog.jez</code>:</p>
   <div class="command"><pre tabindex="0"><code>jez run hedgehog.jez</code></pre><button type="button" hidden>Copy</button></div>
 </section>
 
@@ -193,6 +209,7 @@ $packages = [
 <footer>
   <p><a href="<?= $repo ?>/blob/main/LICENSE">MPL 2.0</a>. Programs written in jez <a href="<?= $repo ?>/blob/main/RUNTIME-EXCEPTION.md">belong to their authors</a>.</p>
 </footer>
+<script type="module" src="start.js?<?= filemtime(__DIR__ . '/start.js') ?>"></script>
 <script>
 for (const box of document.querySelectorAll('.command')) {
   const button = box.querySelector('button');

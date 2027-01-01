@@ -1,0 +1,15 @@
+import jez.random.Random
+
+fn play(beetles: Int, tries: Int): Unit = input("How many beetles did it eat, 1 to 100? ") match {
+  case None       => print("It ate $beetles")
+  case Some(line) => line.toInt match {
+    case Some(guess) if guess == beetles => print("Yes, after $tries tries")
+    case Some(guess) => {
+      print(if (guess < beetles) "More" else "Less")
+      play(beetles, tries + 1)
+    }
+    case None => { print("That is no number"); play(beetles, tries) }
+  }
+}
+
+fn main(): Unit = play(Random.int(1 to 100), 1)

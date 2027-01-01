@@ -27,6 +27,7 @@ function highlight_jez(string $code): string
 
 function show(string $name, string $label = 'Output'): string
 {
+    $try = $name === 'server' ? '' : '<button type="button" data-try hidden>Try it</button>'; // a browser can't be a server
     return '<figure><pre tabindex=0><code>' . highlight_jez(sample("$name.jez")) . '</code></pre>'
-        . "<figcaption>$label</figcaption><pre class=out tabindex=0><samp>" . htmlspecialchars(sample("$name.out")) . '</samp></pre></figure>';
+        . "<figcaption>$label$try</figcaption><pre class=out tabindex=0><samp>" . htmlspecialchars(sample("$name.out")) . '</samp></pre></figure>';
 }

@@ -1,9 +1,10 @@
 #!/bin/sh
-# Renders the page, and checks that each file of a release that it names can be downloaded.
+# Renders the page, runs the samples in the playground, and checks that each file of a release that the page names can be downloaded.
 set -eu
 cd "$(dirname "$0")"
 page=$(php -d display_errors=stderr site/index.php)
 case $page in *"</html>"*) ;; *) echo "the page isn't complete" >&2; exit 1 ;; esac
+node examples.mjs
 links=$(printf '%s' "$page" | grep -oE 'https://github\.com/jez-lang/jez/releases/(latest/)?download/[A-Za-z0-9_./-]+' | sort -u)
 [ -n "$links" ] || { echo "the page has no downloads" >&2; exit 1; }
 failed=0

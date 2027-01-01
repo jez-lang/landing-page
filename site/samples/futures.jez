@@ -1,0 +1,14 @@
+import jez.time.*
+
+fn forage(hedgehog: String, place: String, time: Duration): String = {
+  print("$hedgehog looks around $place")
+  sleep(time)
+  print("$hedgehog found something")
+  hedgehog
+}
+
+fn main(): Unit = {
+  vl first = Future { forage("Tuptus", "the old oak", 900.milliseconds) }
+  vl second = Future { forage("Igła", "the park bench", 300.milliseconds) }
+  print("${first.await()} and ${second.await()} go home")
+}

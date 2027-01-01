@@ -1,5 +1,5 @@
 fn main(): Unit = {
   vl leaves = MtMap("oak" -> 40)
-  vl nest = Future { leaves.size }   // another hedgehog may take some
+  vl nest = Future { leaves.size }   // others take some too
   print(nest.await())
 }

@@ -1,4 +1,5 @@
 :root {
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
   color-scheme: light dark;
   --bg: light-dark(#fff, #26282e);
   --ink: light-dark(#26282e, #eceae6);
@@ -12,7 +13,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0 auto; max-width: 1180px; padding: 0 clamp(16px, 4vw, 48px);
   background: var(--bg); color: var(--ink);
-  font: 15px/1.65 ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  font: 15px/1.65 var(--mono);
 }
 a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 a:hover { color: var(--accent); }
@@ -58,8 +59,31 @@ small { display: block; color: var(--accent); font-size: 13px; font-weight: 400;
 .command + p + p { margin-top: 4px; }
 p + .command { margin-top: 12px; }
 .command pre { flex: 1; overflow-x: auto; padding: 10px 16px; }
-button { flex: none; width: 76px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--dim); font: inherit; font-size: 13px; cursor: pointer; }
-button:hover { color: var(--accent); }
+.command button { flex: none; width: 76px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--dim); font: inherit; font-size: 13px; cursor: pointer; }
+.command button:hover, [data-try]:hover { color: var(--accent); }
+
+/* The playground. `playground/playground.css` has the rest, and takes its colors from these names of the documentation. */
+#playground {
+  --sl-text-sm: 14px; --sl-text-code: 14px; --__sl-font-mono: var(--mono);
+  --sl-color-bg-nav: var(--code); --sl-color-gray-5: var(--line); --sl-color-gray-3: var(--dim); --sl-color-gray-2: var(--dim);
+  --sl-color-white: var(--ink); --sl-color-text-accent: var(--accent); --sl-color-text-invert: var(--bg);
+  --sl-color-red-high: light-dark(#b3261e, #ff9d94);
+  --sl-color-purple-high: var(--ink); --sl-color-blue-high: var(--ink); --sl-color-green-high: var(--accent); --sl-color-orange-high: var(--accent);
+  margin-top: 36px; scroll-margin-top: 16px;
+}
+#playground .jez-editor { height: 220px; margin-top: 12px; }
+#playground button, #playground select, #playground input { border-radius: 0; }
+#playground .jez-position { font-size: inherit; }
+#playground .jez-output { margin-top: 4px; }
+#playground .jez-comment { font-style: normal; }
+#playground .status { margin-top: 12px; max-width: 90ch; font-size: 13px; }
+.jez-keyword { font-weight: 700; }
+/* iPhones zoom into smaller fields. */
+@media (pointer: coarse) { #playground { --sl-text-code: 16px; } #playground input, #playground select { font-size: 16px; } }
+
+figcaption { display: flex; justify-content: space-between; }
+[data-try] { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; cursor: pointer; }
+[data-try][hidden] { display: none; }
 
 /* Each pair of bars has its own scale: the slower one is full. */
 .bench dt { font-weight: 400; }
