@@ -8,9 +8,10 @@ AddType application/wasm .wasm
 AddOutputFilterByType DEFLATE application/wasm application/json text/javascript application/javascript
 </IfModule>
 # The files of the playgrounds only work with each other, so browsers have to ask whether theirs are still current.
+# Without "private", Cloudflare tells them to keep scripts and styles for four hours.
 <IfModule mod_headers.c>
 <FilesMatch "\.(js|json|wasm|css)$">
 ExpiresActive Off
-Header set Cache-Control "no-cache"
+Header set Cache-Control "private, no-cache"
 </FilesMatch>
 </IfModule>
