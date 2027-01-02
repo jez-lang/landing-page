@@ -3,7 +3,7 @@ require __DIR__ . '/highlight.php';
 
 $org = 'https://github.com/jez-lang';
 $repo = "$org/jez";
-$docs = 'https://jez-lang.github.io/jez';
+$docs = '/docs'; // from the branch 'docs'
 $api = "$docs/api/jez/";
 
 $version = trim(file_get_contents(__DIR__ . '/version.txt')); // .github/workflows/website.yml changes it

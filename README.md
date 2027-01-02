@@ -16,6 +16,10 @@ One page in PHP, without a build step or libraries, for the [jez](https://github
 
 This builds and tests `site/playground`. It needs Java, sbt, Node 22, clang and `wasm-ld`. `node examples.mjs` runs `site/samples` in it, compares what they print, and writes the list of examples. Do that after changing a sample.
 
+## The documentation
+
+https://jezlang.org/docs/ is made from `docs` in `jez-lang/jez`, which has its texts and its look. When the tests there have passed, `ci.yml` puts the finished pages into the branch `docs` of this repository, which always has one commit. [A workflow](.github/workflows/docs.yml) then uploads them. To try it again, start the last run of it once more.
+
 ## Look at it
 
 ```sh
