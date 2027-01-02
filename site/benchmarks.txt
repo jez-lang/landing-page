@@ -1,0 +1,10 @@
+The same chain of steps in jez and in C: run.py --kernels
+
+processor: Apple M4 Pro, cores: 14, workers: one for each core, left out: {}, load: 3.4, system: macOS-27.3-arm64-arm-64bit-Mach-O, clang: Apple clang version 21.0.0 (clang-2100.5.3.3), java: openjdk version "25.0.5.1" 2026-11-17 LTS, commit: 29c4b7e
+
+                               round spread        first       start  processor     speed
+C                            0.11 ms    11%      0.12 ms        3 ms     0.01 s     1.00x
+by hand                      0.11 ms    12%      0.11 ms        3 ms     0.01 s     0.98x
+chain                        0.11 ms     6%      0.11 ms        4 ms     0.01 s     0.99x
+chain without fusion         1.37 ms     6%      1.83 ms        4 ms     0.06 s     0.08x
+lazy chain                   0.11 ms     3%      0.11 ms        4 ms     0.01 s     0.99x

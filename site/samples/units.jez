@@ -1,0 +1,8 @@
+import jez.time.*
+import jez.units.*
+
+fn main(): Unit = {
+  vl stroll = 1.8km / 6h             // one night in the park
+  print(stroll.to(m/h))
+  print(12m / stroll < 3min)         // across the path in time?
+}

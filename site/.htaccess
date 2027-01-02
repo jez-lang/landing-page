@@ -1,0 +1,17 @@
+DirectoryIndex index.php index.html
+ErrorDocument 404 /docs/404.html
+Options -Indexes
+AddType text/plain .jez .out
+AddDefaultCharset utf-8
+AddType application/wasm .wasm
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE application/wasm application/json text/javascript application/javascript
+</IfModule>
+# The files of the playgrounds only work with each other, so browsers have to ask whether theirs are still current.
+# Without "private", Cloudflare tells them to keep scripts and styles for four hours.
+<IfModule mod_headers.c>
+<FilesMatch "\.(js|json|wasm|css)$">
+ExpiresActive Off
+Header set Cache-Control "private, no-cache"
+</FilesMatch>
+</IfModule>

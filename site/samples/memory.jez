@@ -1,0 +1,8 @@
+fn main(): Unit = {
+  mt nest = Vector("moss", "grass")
+  nest = nest.append("oak leaves")  // nothing else uses it: changed in place
+  vl autumn = nest
+  nest = nest.append("hedgehog")    // `autumn` needs the old one: copied
+  print(autumn)
+  print(nest)
+}

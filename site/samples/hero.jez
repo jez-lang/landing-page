@@ -1,0 +1,7 @@
+record Snack(food: String, count: Int, grams: Double)
+
+fn main(): Unit = {
+  vl night = Vector(Snack("beetle", 12, 0.5), Snack("worm", 4, 3.0), Snack("beetle", 9, 0.5))
+  vl beetles = night.filter(_.food == "beetle").map(s => s.count.toDouble * s.grams).sum
+  print("The hedgehog ate $beetles g of beetles")
+}

@@ -1,0 +1,14 @@
+import jez.http.*
+
+@service @path("/hedgehogs")
+class Hedgehogs extends Controller {
+  @get("/{name}")
+  fn home(name: String): String+ =
+    Map("Tuptus" -> "under an oak", "Igła" -> "by the park bench").get(name)
+}
+
+fn main(): Result[Unit, Error] = {
+  vl server = Server(port = 8080)
+  server.add(inject[List[Controller]]())
+  server.run()
+}

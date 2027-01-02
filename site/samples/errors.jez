@@ -1,0 +1,12 @@
+fn weight(notes: Map[String, String]): Result[Int, String] = {
+  vl text = notes.get("grams").toResult("nobody weighed it")?
+  vl grams = text.toInt.toResult("'$text' is no number")?
+  if (grams >= 600) Ok(grams) else Err("$grams g is too light to hibernate")
+}
+
+fn main(): Unit = {
+  print(weight(Map("grams" -> "850")))
+  print(weight(Map("grams" -> "320")))
+  print(weight(Map("grams" -> "chubby")))
+  print(weight(Map()))
+}
